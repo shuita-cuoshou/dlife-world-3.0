@@ -1,0 +1,36 @@
+{
+  "mode": "api",
+  "api": {
+    "preset": "deepseek",
+    "base_url": "https://api.deepseek.com/v1",
+    "api_key": "",
+    "model": "deepseek-chat",
+    "temperature": 0.85,
+    "max_tokens": 160,
+    "timeout": 30,
+    "json_mode": "auto"
+  },
+  "local": {
+    "base_url": "http://127.0.0.1:11434",
+    "model": "",
+    "temperature": 0.85,
+    "max_tokens": 160,
+    "timeout": 120,
+    "num_ctx": 8192,
+    "keep_alive": "10m"
+  },
+  "rig": {
+    "map_path": "../../wallpaper_world/llm_action_map.json",
+    "figure_path": "../../手工绑骨模型_Coopanion大肥鱼Plus/Coopanion-DeepSeek-Whale-Plus-main/figure.json"
+  },
+  "persona_core": {
+    "enabled": true,
+    "state_path": "../../wallpaper_world/persona_state.json",
+    "clock_interval_sec": 10,
+    "clock_persist_sec": 30
+  },
+  "persona": {
+    "name": "大肥鱼",
+    "extra": ""
+  }
+}

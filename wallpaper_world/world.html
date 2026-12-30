@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海面小屋 · 世界观察窗</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b1622;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif; color: #e8eef5; }
+  #view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #whale-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 5; }
+  .hud { position: fixed; z-index: 20; padding: 14px 16px; border-radius: 16px; background: rgba(7, 13, 21, .80);
+    border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(14px); box-shadow: 0 16px 40px rgba(0,0,0,.35); font-size: 14px; }
+  .hud h3 { margin: 0 0 8px; font-size: 13px; font-weight: 800; letter-spacing: 1.2px; color: #93a7bb; text-transform: uppercase; }
+  #hud-tl { left: 20px; top: 20px; width: 348px; }
+  #hud-tl .ttl { font-size: 21px; font-weight: 900; letter-spacing: .5px; }
+  #hud-tl .ttl span { color: #fbbf24; }
+  #hud-tl .sub { margin-top: 4px; font-size: 12.5px; color: #8fa3b8; line-height: 1.5; }
+  #hud-tl .clockline { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.10);
+    display: flex; align-items: baseline; gap: 10px; font-family: "Cascadia Code", Consolas, monospace; }
+  #hud-tl .clockbig { font-size: 30px; font-weight: 800; color: #fff; letter-spacing: 1px; }
+  #hud-tl .day { color: #9fb3c8; font-size: 13px; }
+  #hud-tl .weather { margin-left: auto; color: #cfe0f0; font-size: 13px; }
+
+  #hud-bl { left: 20px; bottom: 20px; width: 348px; }
+  .nowline { margin-bottom: 10px; font-size: 14.5px; line-height: 1.5; color: #dbe6f3; }
+  .nowline b { color: #fbbf24; }
+  .nowline .zone { color: #7dd3fc; }
+  .need { display: flex; align-items: center; gap: 9px; margin-top: 7px; font-size: 13px; color: #b9c8d8; }
+  .need .k { width: 36px; flex: 0 0 auto; }
+  .need .bar { flex: 1; height: 8px; border-radius: 4px; background: rgba(148,163,184,.18); overflow: hidden; }
+  .need .bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #f59e0b, #fbbf24); transition: width .4s; }
+  .need.warn .bar i { background: linear-gradient(90deg, #ef4444, #f87171); }
+  .need .v { width: 38px; text-align: right; font-family: "Cascadia Code", Consolas, monospace; color: #dbe6f3; }
+  .needs-foot { margin-top: 10px; display: flex; justify-content: space-between; font-size: 12px; color: #7f93a8; }
+
+  #hud-tr { right: 20px; top: 20px; width: 336px; }
+  .cams { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .cams button { border: 1px solid rgba(148,163,184,.25); background: rgba(18,32,48,.7); color: #cbd5e1; padding: 8px 6px;
+    border-radius: 10px; font: 700 13.5px "Microsoft YaHei UI", sans-serif; cursor: pointer; transition: .15s; }
+  .cams button:hover { border-color: rgba(251,191,36,.6); color: #fff; }
+  .cams button.on { background: rgba(251,191,36,.16); border-color: #fbbf24; color: #fde68a; }
+  .cams button.wide { grid-column: span 2; }
+  .rowbtn { margin-top: 9px; display: flex; gap: 8px; }
+  .rowbtn button { flex: 1; border: 1px solid rgba(94,234,212,.35); background: rgba(13,44,42,.6); color: #99f6e4;
+    padding: 9px 6px; border-radius: 10px; font: 700 13.5px "Microsoft YaHei UI", sans-serif; cursor: pointer; }
+  .rowbtn button:hover { background: rgba(45,212,191,.18); }
+  .hint { margin-top: 9px; font-size: 12px; color: #7f93a8; line-height: 1.5; }
+
+  #hud-br { right: 20px; bottom: 20px; width: 336px; }
+  #log { list-style: none; margin: 0 0 10px; padding: 0; height: 170px; overflow: hidden; display: flex; flex-direction: column-reverse; gap: 5px; }
+  #log li { font-size: 12.5px; line-height: 1.45; color: #b9c8d8; padding-left: 8px; border-left: 2px solid rgba(251,191,36,.35); }
+  .askrow { display: flex; gap: 7px; }
+  .askrow input { flex: 1; min-width: 0; background: rgba(18,32,48,.85); border: 1px solid rgba(148,163,184,.28); border-radius: 10px;
+    padding: 9px 11px; color: #f1f5f9; font: 600 13.5px "Microsoft YaHei UI", sans-serif; outline: none; }
+  .askrow input:focus { border-color: #fbbf24; }
+  .askrow button { border: 0; border-radius: 10px; padding: 0 15px; background: #fbbf24; color: #1a1204; font: 800 13.5px "Microsoft YaHei UI", sans-serif; cursor: pointer; }
+  .askrow button:disabled { opacity: .5; }
+
+  #toast { position: fixed; left: 50%; top: 22px; transform: translateX(-50%); padding: 9px 18px; border-radius: 12px;
+    background: rgba(8,15,24,.92); border: 1px solid rgba(148,163,184,.3); color: #e2e8f0; font-size: 14px; font-weight: 600;
+    opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 50; max-width: 64vw; }
+  #toast.on { opacity: 1; }
+  #conn { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); font-size: 12.5px; color: #fca5a5; opacity: 0; transition: opacity .3s; z-index: 30; }
+  #conn.on { opacity: 1; }
+</style>
+</head>
+<body>
+<canvas id="view" width="1920" height="1080"></canvas>
+<div id="whale-layer"></div>
+
+<div class="hud" id="hud-tl">
+  <div class="ttl">海面小屋 <span>· 世界观察窗</span></div>
+  <div class="sub">她真的住在这里：日程、需求、物体状态都在跑；壁纸只是接一路摄像机画面。</div>
+  <div class="clockline"><span class="clockbig" id="h-clock">--:--</span><span class="day" id="h-day"></span><span class="weather" id="h-weather"></span></div>
+</div>
+
+<div class="hud" id="hud-bl">
+  <h3>她现在</h3>
+  <div class="nowline" id="h-now">正在读取世界…</div>
+  <div class="need" id="need-satiety"><span class="k">饱腹</span><div class="bar"><i></i></div><span class="v">--</span></div>
+  <div class="need" id="need-energy"><span class="k">精力</span><div class="bar"><i></i></div><span class="v">--</span></div>
+  <div class="need" id="need-mood"><span class="k">心情</span><div class="bar"><i></i></div><span class="v">--</span></div>
+  <div class="need" id="need-boredom"><span class="k">无聊</span><div class="bar"><i></i></div><span class="v">--</span></div>
+  <div class="needs-foot"><span id="h-sched">日程：内置</span><span id="h-count">互动 0 次</span></div>
+</div>
+
+<div class="hud" id="hud-tr">
+  <h3>摄像机</h3>
+  <div class="cams" id="cams">
+    <button data-cam="follow">跟随她</button>
+    <button data-cam="wide" class="wide">全景（整间小屋）</button>
+    <button data-cam="desk">书桌</button>
+    <button data-cam="window">飘窗</button>
+    <button data-cam="bowl">饭盆</button>
+    <button data-cam="sofa">懒人沙发</button>
+    <button data-cam="shelf">书架</button>
+  </div>
+  <div class="rowbtn"><button id="btn-feed">给饭盆添一碗白饭</button></div>
+  <div class="hint">键盘 1–7 切机位；点画面里的她也能说话；点空白不会打扰她。</div>
+</div>
+
+<div class="hud" id="hud-br">
+  <h3>刚刚发生</h3>
+  <ul id="log"></ul>
+  <div class="askrow">
+    <input id="inp" type="text" maxlength="120" placeholder="跟她说句话…" autocomplete="off">
+    <button id="send">发送</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="conn">连不上海面小屋服务（world_server.py 是否在运行？）</div>
+
+<script src="world_core.js"></script>
+<script type="module" src="whale_rig_bridge.js"></script>
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s), $$ = (s) => Array.from(document.querySelectorAll(s));
+  const canvas = $('#view');
+  const view = new WorldCore.WorldView(canvas);
+  window.__view = view;  // 调试/自检用：骨骼层与命中检测共用同一视图
+  const CAM_LABEL = { follow: '跟随她', wide: '全景', desk: '书桌', window: '飘窗', bowl: '饭盆', sofa: '懒人沙发', shelf: '书架' };
+  const camKeys = ['follow', 'wide', 'desk', 'window', 'bowl', 'sofa', 'shelf'];
+  const ZONE_CN = { desk: '书桌', window: '飘窗', bowl: '饭盆', sofa: '懒人沙发', shelf: '书架' };
+  const WEATHER_CN = { clear: '晴 · 夜里星星很多', cloudy: '多云', rain: '下雨（窗上有雨）' };
+  const NEED_CN = { satiety: '饱腹', energy: '精力', mood: '心情', boredom: '无聊' };
+
+  try { const saved = localStorage.getItem('dlife_world_cam'); if (saved) view.setCamera(saved); } catch (e) {}
+  function markCam() { $$('#cams button').forEach(b => b.classList.toggle('on', b.dataset.cam === view.currentCamera())); }
+  markCam();
+
+  function toast(msg, ms) {
+    const el = $('#toast'); el.textContent = msg; el.classList.add('on');
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), ms || 2600);
+  }
+
+  let lastOk = 0, busy = false;
+  function fmtClock(cm) {
+    const h = Math.floor((cm || 0) / 60) % 24, m = Math.floor((cm || 0) % 60);
+    return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+  }
+  function renderHUD(s) {
+    $('#h-clock').textContent = fmtClock(s.clock_min);
+    $('#h-day').textContent = (s.day || '') + ' · 星期' + '日一二三四五六'[new Date(s.day + 'T12:00:00').getDay()];
+    $('#h-weather').textContent = WEATHER_CN[s.weather] || s.weather || '';
+    const p = s.pet || {}, zone = ZONE_CN[p.zone] || p.zone || '小屋';
+    const actTxt = p.act === 'walk' ? (p.label || '走过去…') : (p.label || '发呆');
+    $('#h-now').innerHTML = `她在 <span class="zone">${zone}</span> · <b>${actTxt}</b>`;
+    const n = s.needs || {};
+    for (const k of Object.keys(NEED_CN)) {
+      const v = Math.round((n[k] || 0) * 100);
+      const row = $('#need-' + k);
+      row.querySelector('i').style.width = Math.max(2, v) + '%';
+      row.querySelector('.v').textContent = v + '%';
+      row.classList.toggle('warn', (k === 'satiety' || k === 'energy') && v < 25);
+    }
+    $('#h-sched').textContent = '日程：' + (s.schedule_source === 'schedule.json' ? 'schedule.json' : '内置');
+    $('#h-count').textContent = '互动 ' + (s.interactions_total || 0) + ' 次';
+    const mem = (s.memory || []).slice(-8).reverse();
+    const ul = $('#log');
+    if (ul.dataset.sig !== mem.map(m => m.text).join('|')) {
+      ul.dataset.sig = mem.map(m => m.text).join('|');
+      ul.innerHTML = mem.map(m => '<li>' + String(m.text).replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c])) + '</li>').join('');
+    }
+  }
+
+  let polling = false;
+  async function poll() {
+    if (polling) return;
+    polling = true;
+    try {
+      const r = await fetch('/api/state', { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const s = await r.json();
+      view.setState(s); renderHUD(s); lastOk = Date.now();
+      $('#conn').classList.remove('on');
+    } catch (e) {
+      if (Date.now() - lastOk > 3000) $('#conn').classList.add('on');
+    } finally { polling = false; }
+  }
+  poll(); setInterval(poll, 600); view.start();
+
+  // 机位按钮 / 键盘
+  $$('#cams button').forEach(b => b.addEventListener('click', () => {
+    view.setCamera(b.dataset.cam); markCam();
+    try { localStorage.setItem('dlife_world_cam', b.dataset.cam); } catch (e) {}
+  }));
+  window.addEventListener('keydown', (e) => {
+    if (document.activeElement === $('#inp')) return;
+    if (e.key >= '1' && e.key <= '7') {
+      view.setCamera(camKeys[Number(e.key) - 1]); markCam();
+      try { localStorage.setItem('dlife_world_cam', camKeys[Number(e.key) - 1]); } catch (err) {}
+    }
+  });
+
+  // 添饭
+  $('#btn-feed').addEventListener('click', async () => {
+    try {
+      const r = await fetch('/api/feed', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refill: true }) });
+      const d = await r.json();
+      if (d.ok) { toast('给饭盆添了一碗白饭'); poll(); } else toast('没添上：' + (d.error || ''), 2500);
+    } catch (e) { toast('没添上：' + e.message, 2500); }
+  });
+
+  // 互动
+  const inp = $('#inp'), sendBtn = $('#send');
+  let warnedOnce = false;
+  async function send() {
+    const text = inp.value.trim();
+    if (!text || busy) return;
+    busy = true; sendBtn.disabled = true;
+    try {
+      const r = await fetch('/api/interact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error || '互动失败');
+      inp.value = '';
+      await poll();
+      if (d.warning && !warnedOnce) { warnedOnce = true; toast('未配置 API Key：先用台词桥回话（在 digital-life/brain 里可填 Key 或切本地模型）', 3200); }
+    } catch (e) { toast('没发出去：' + e.message, 2600); }
+    finally { busy = false; sendBtn.disabled = false; inp.focus(); }
+  }
+  sendBtn.addEventListener('click', send);
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+  canvas.addEventListener('click', (ev) => {
+    if (view.hitPet(ev.clientX, ev.clientY)) inp.focus();
+  });
+  canvas.addEventListener('mousemove', (ev) => {
+    canvas.style.cursor = view.hitPet(ev.clientX, ev.clientY) ? 'pointer' : 'default';
+  });
+})();
+</script>
+</body>
+</html>

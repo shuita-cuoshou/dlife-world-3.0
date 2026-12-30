@@ -1,0 +1,85 @@
+{
+  "version": "3.1",
+  "title": "意图 × 约束：动作方向、幅度与情绪限制表",
+  "note": "意图层负责「具体怎么演」，约束层负责「能不能演、要收敛到什么程度」。所有 rig 词必须在 llm_action_map.json 白名单内；参数可手改、可 A/B。",
+  "high_arousal_motions": ["dance", "hop", "spin", "flap", "dizzy"],
+  "veto_rules": [
+    {
+      "id": "V1",
+      "name": "红线触发 → 禁止高唤醒与亲昵动作",
+      "when": {"redline_pressed": true},
+      "block": ["dance", "hop", "spin", "flap", "dizzy", "love", "wink", "excited"],
+      "fallback": "sit",
+      "direction": "away",
+      "reason": "P0 安全与红线，表达抑制，不爆发也不撒娇"
+    },
+    {
+      "id": "V2",
+      "name": "困饿到阈值以下 → 身体优先，否决蹦跳",
+      "when": {"need_below": {"energy": 0.18, "satiety": 0.15}},
+      "block": ["dance", "hop", "spin", "flap", "dizzy"],
+      "fallback": "sleep",
+      "direction": "neutral",
+      "reason": "P1 生理刚需优先于社交表演"
+    },
+    {
+      "id": "V3",
+      "name": "深哀 / 深委屈 → 不强行欢腾",
+      "when": {"emotion_gte": {"哀": 45, "委屈": 45, "失落": 45}},
+      "block": ["dance", "hop", "spin", "flap", "love", "wink", "excited"],
+      "fallback": "sit",
+      "direction": "away",
+      "reason": "P2 人格底色与 P4 情绪一致性：悲伤不强装开心"
+    }
+  ],
+  "modulate_rules": [
+    {
+      "id": "M2",
+      "name": "高依恋傲娇 → 口是心非，动作靠近",
+      "when": {"tsundere": true},
+      "manner": "gentle",
+      "direction": "toward_user",
+      "expression_keep": true,
+      "expr_seconds": 2.2,
+      "reason": "嘴上短句、动作却朝用户靠近"
+    },
+    {
+      "id": "M1",
+      "name": "显式指令 × 低心情 → 降级执行，表情与语气留心情",
+      "when": {"explicit_and_low_mood": true},
+      "manner": "gentle",
+      "soft_map": {
+        "dance": "flap",
+        "hop": "nod",
+        "spin": "look",
+        "wave": "nod",
+        "flap": "look",
+        "dizzy": "sit"
+      },
+      "direction": "neutral",
+      "expression_keep": true,
+      "expr_seconds": 2.6,
+      "reason": "行为听指令、语气带心情：幅度收小、表情与朝向不被覆盖"
+    },
+    {
+      "id": "M3",
+      "name": "未消解冲突 → 保持距离一档",
+      "when": {"unresolved_conflict": true},
+      "manner": "gentle",
+      "direction": "away",
+      "expression_keep": true,
+      "reason": "P3 关系边界：不假装没事"
+    }
+  ],
+  "directions": {
+    "toward_user": {"facing_override": 1, "desc": "面向用户"},
+    "away": {"facing_override": -1, "desc": "别扭时背过身 / 保持距离"},
+    "toward_bowl": {"facing_override": -1, "desc": "朝向饭盆"},
+    "neutral": {"facing_override": null, "desc": "跟随世界坐标朝向"}
+  },
+  "manners": {
+    "gentle": {"expr_scale": 0.8, "desc": "轻、慢、幅度收小"},
+    "normal": {"expr_scale": 1.0, "desc": "按模型原动作幅度"},
+    "lively": {"expr_scale": 1.15, "desc": "更活泼"}
+  }
+}

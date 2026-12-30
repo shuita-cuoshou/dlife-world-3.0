@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.log
+*.miora
+.gh_token
+*密件*
+world_state.json
+persona_state.json
+.wall_host.json
+.wall_profile/
+shots/
+_out/

@@ -1,0 +1,94 @@
+{
+  "version": "1.0",
+  "title": "情绪参数与遗忘动力学 · 心理学依据表",
+  "honesty_note": "标注 empirical 的半衰刻度来自可核实实证研究的自陈持续时长（作为半衰近似，非精确药代动力学）；标注 product 的是依据方向性规律设定的产品刻度，不冒充文献精确值。遗忘≠删除：所有痕迹保留，衰减的是可及性与强度。",
+  "sources": [
+    {"id": "leuven_durations", "what": "233 名学生回顾 27 种情绪的持续时长：悲伤120h、仇恨60h、喜悦35h、自责3.5h、压抑3h、骄傲2.6h、生气2h、激怒1.3h、羞辱0.8h、害怕0.7h、羞耻0.5h、恶心0.5h、放松4.3h、钦佩/感激5h", "where": "比利时鲁汶大学研究，人民网健康/中华网转述（Springer 期刊发表）"},
+    {"id": "ebbinghaus", "what": "遗忘先快后慢、负加速；有意义的、激起强烈情绪的材料遗忘更慢；分散复习优于集中复习；遗忘多为提取失败而非痕迹消失", "where": "Ebbinghaus, Memory: A Contribution to Experimental Psychology (1885)；科普中国「遗忘」"},
+    {"id": "fab", "what": "Fading Affect Bias：自传事件中，不愉快情绪随时间的消退比愉快情绪更快（12–24h 后出现、持续约 3 个月）；社会分享放大该效应，抑郁状态削弱该效应", "where": "Walker, Skowronski, Gibbons et al. (1997/2003); Gibbons, Lee & Walker (2011); Skowronski et al. (2004)"},
+    {"id": "amygdala_encoding", "what": "高唤醒/应激激素（儿茶酚胺、皮质醇）经杏仁核调节，使情绪性事件的记忆编码更持久；恐惧条件化关联可长期存储", "where": "Cahill, Progress in Brain Research 126 (2000); Brown & Kulik (1977) flashbulb memory"},
+    {"id": "semantic_consolidation", "what": "语义记忆（事实、自我相关语义）经皮层巩固后独立于内侧颞叶，稳定不随日常遗忘消退；支撑自我概念连续性", "where": "Tulving (2002); Squire (2004) Cortical Reallocation; Conway (2005) self-memory"},
+    {"id": "attachment_half_life", "what": "对重要他人的情感依恋长期缓慢消退，研究估测半衰约 4.18 年、约 8 年归于平淡；反复接触情感线索会显著延长遗忘周期", "where": "伊利诺伊大学厄巴纳-香槟分校研究，华中科技大学心理中心转述"},
+    {"id": "rehearsal_reconsolidation", "what": "反复提取/重述会强化记忆痕迹（Bartlett 重建；刻意压抑的反弹效应）；间隔分散的重复比集中重复更利于长期保持", "where": "Bartlett (1932); Ebbinghaus distributed learning; Wegner Ironic Process Theory"}
+  ],
+  "forgetting_classes": {
+    "acute_fast": {
+      "name": "急性快衰（分钟～2小时）",
+      "law": "pulse(t) = pulse0 * 0.5^(dt / half_life_hours)，下限 0",
+      "psychology": "高唤醒、短时生理反应（羞耻、惊恐、警觉、新异），应激唤醒回落快；leuven_durations",
+      "half_life_range_hours": [0.5, 4.3]
+    },
+    "acute_slow": {
+      "name": "急性慢衰（数小时～5天）",
+      "law": "pulse(t) = pulse0 * 0.5^(dt / half_life_hours)，下限 0",
+      "psychology": "低唤醒持续心境与依恋系情绪（悲伤、委屈、在意、心疼）；悲伤在 leuven_durations 中最长（120h）",
+      "half_life_range_hours": [3.5, 120.0]
+    },
+    "episodic_fade": {
+      "name": "情景痕迹衰减（先快后慢，永不归零）",
+      "law": "trace(t) = trace0 * (1 + dt / tau)^(-power)，power 正性<负性（FAB）；可及性有 residual 下限",
+      "psychology": "ebbinghaus（负加速、先快后慢、痕迹不消失）+ fab（不愉快效价消退更快）",
+      "tau_hours": 6.0,
+      "power_positive": 0.55,
+      "power_negative": 0.95,
+      "residual": 0.08
+    },
+    "relationship_slow": {
+      "name": "关系/依恋慢衰（月～年）",
+      "law": "value(t) = floor + (value0 - floor) * 0.5^(dt / half_life_hours)",
+      "psychology": "attachment_half_life（依恋半衰约 4.18 年）；情感线索反复接触会延长半衰",
+      "half_life_hours": 36619.2
+    },
+    "trace_permanent": {
+      "name": "永久痕迹（不随时间衰减）",
+      "law": "value(t) = value(t0)，仅由显式事件更新",
+      "psychology": "semantic_consolidation（语义/自我/承诺）+ amygdala_encoding（威胁印记长期留存）",
+      "half_life_hours": null
+    }
+  },
+  "fuzzy_19": {
+    "羞":          {"valence": -0.4, "arousal": 0.8, "class": "acute_fast",  "half_life_hours": 0.5,  "basis": "empirical: 羞耻 0.5h"},
+    "害怕":        {"valence": -0.8, "arousal": 0.9, "class": "acute_fast",  "half_life_hours": 0.7,  "basis": "empirical: 恐惧 0.7h"},
+    "试探":        {"valence": 0.0,  "arousal": 0.7, "class": "acute_fast",  "half_life_hours": 1.3,  "basis": "product: 近激怒/警觉 1.3h"},
+    "不确定":      {"valence": -0.2, "arousal": 0.6, "class": "acute_fast",  "half_life_hours": 1.5,  "basis": "product: 认知不确定短时唤醒"},
+    "求证":        {"valence": 0.0,  "arousal": 0.6, "class": "acute_fast",  "half_life_hours": 1.5,  "basis": "product: 同不确定"},
+    "好奇":        {"valence": 0.6,  "arousal": 0.7, "class": "acute_fast",  "half_life_hours": 2.0,  "basis": "product: 新异唤醒"},
+    "倦":          {"valence": -0.3, "arousal": 0.1, "class": "acute_fast",  "half_life_hours": 4.3,  "basis": "empirical近似: 放松 4.3h"},
+    "自责":        {"valence": -0.7, "arousal": 0.4, "class": "acute_slow",  "half_life_hours": 3.5,  "basis": "empirical: 自责 3.5h"},
+    "释然":        {"valence": 0.6,  "arousal": 0.2, "class": "acute_slow",  "half_life_hours": 4.3,  "basis": "empirical近似: 放松 4.3h"},
+    "别扭":        {"valence": -0.3, "arousal": 0.4, "class": "acute_slow",  "half_life_hours": 6.0,  "basis": "product: 低唤醒社交不适"},
+    "教育":        {"valence": 0.2,  "arousal": 0.4, "class": "acute_slow",  "half_life_hours": 6.0,  "basis": "product: 稳定表达欲"},
+    "委屈":        {"valence": -0.6, "arousal": 0.4, "class": "acute_slow",  "half_life_hours": 8.0,  "basis": "product: 悲伤系低唤醒"},
+    "期待":        {"valence": 0.7,  "arousal": 0.6, "class": "acute_slow",  "half_life_hours": 12.0, "basis": "product: 喜悦系前瞻"},
+    "疏离":        {"valence": -0.4, "arousal": 0.2, "class": "acute_slow",  "half_life_hours": 18.0, "basis": "product: 慢变社交距离"},
+    "关心":        {"valence": 0.6,  "arousal": 0.3, "class": "acute_slow",  "half_life_hours": 24.0, "basis": "product: 依恋系但非永久"},
+    "心疼":        {"valence": -0.3, "arousal": 0.4, "class": "acute_slow",  "half_life_hours": 36.0, "basis": "product: 哀+亲密"},
+    "在意":        {"valence": 0.1,  "arousal": 0.4, "class": "acute_slow",  "half_life_hours": 48.0, "basis": "product: 思系（astrbot 思靠时间）"},
+    "失落":        {"valence": -0.7, "arousal": 0.3, "class": "acute_slow",  "half_life_hours": 120.0, "basis": "empirical: 悲伤 120h"},
+    "不安":        {"valence": -0.6, "arousal": 0.6, "class": "acute_slow",  "half_life_hours": 24.0, "basis": "product: 焦虑底色（威胁印记另计永久）"}
+  },
+  "core_affects": {
+    "喜": {"valence": 0.8, "arousal": 0.6, "class": "acute_slow", "half_life_hours": 35.0, "basis": "empirical: 喜悦 35h"},
+    "怒": {"valence": -0.8, "arousal": 0.9, "class": "acute_slow", "half_life_hours": 60.0, "basis": "empirical: 仇恨 60h（冲另按 acute_fast 1.3–2h）"},
+    "哀": {"valence": -0.8, "arousal": 0.2, "class": "acute_slow", "half_life_hours": 120.0, "basis": "empirical: 悲伤 120h（情绪寿命最长）"}
+  },
+  "long_term_params": {
+    "personality_baseline": {"name": "人格底色", "class": "trace_permanent", "initial": 50.0, "basis": "semantic_consolidation：自我概念与人格底色稳定"},
+    "commitment":           {"name": "承诺与核心事实", "class": "trace_permanent", "initial": 0.0, "basis": "semantic_consolidation：语义事实不随日常遗忘"},
+    "red_line":             {"name": "关系与安全红线", "class": "trace_permanent", "initial": 0.0, "basis": "semantic_consolidation + 明确边界"},
+    "threat_imprint":       {"name": "威胁/创伤印记", "class": "trace_permanent", "initial": 0.0, "basis": "amygdala_encoding：恐惧条件化长期存储，可被脱敏但不自然消退"},
+    "attachment":           {"name": "依恋/亲近度", "class": "relationship_slow", "initial": 20.0, "half_life_hours": 36619.2, "floor": 10.0, "basis": "attachment_half_life：半衰约 4.18 年，不归零"}
+  },
+  "rehearsal": {
+    "law": "间隔后被再次提及/重述 → 记忆痕迹再巩固，半衰期乘以 (1 + gain * log2(1 + gap_hours / 6))，并设上限；同一轮内反复反刍不增加巩固，只抬升脉冲（防话痨与永动）",
+    "min_gap_hours": 6.0,
+    "gain": 0.18,
+    "max_half_life_multiplier": 3.0,
+    "rumination_cap": 3,
+    "psychology": "rehearsal_reconsolidation：分散复习巩固、重复提取加固、反刍维持情绪"
+  },
+  "couplings": {
+    "engine": "../astrbot_plugin_emotion_v2-main/engine.py",
+    "note": "情绪间耦合（惧压怒、喜放大冲击、思靠时间、负面压乐、安抚降底）直接复用该引擎的已验证规则，不重写；本系统负责在其之上增加多参数时间演化与遗忘分层。"
+  }
+}

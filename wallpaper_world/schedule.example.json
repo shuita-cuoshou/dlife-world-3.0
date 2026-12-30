@@ -1,0 +1,14 @@
+{
+  "_说明": "把本文件复制为 schedule.json 就会覆盖内置日程。zone 只能是 desk / window / bowl / sofa / shelf；act 可省略（按 label 关键词自动推断：睡/唱片/书/饭…）。跨午夜的时间段写成 start > end 即可（如 22:30–07:00）。",
+  "blocks": [
+    {"start": "07:00", "end": "09:00", "zone": "window", "label": "看日出和海", "act": "look"},
+    {"start": "09:00", "end": "11:30", "zone": "desk", "label": "在书桌上看书", "act": "work"},
+    {"start": "11:30", "end": "12:30", "zone": "bowl", "label": "午饭：白饭", "act": "eat"},
+    {"start": "12:30", "end": "14:00", "zone": "window", "label": "飘窗上发呆", "act": "look"},
+    {"start": "14:00", "end": "16:30", "zone": "desk", "label": "写写画画", "act": "work"},
+    {"start": "16:30", "end": "18:00", "zone": "sofa", "label": "听唱片", "act": "music"},
+    {"start": "18:00", "end": "19:00", "zone": "bowl", "label": "晚饭：白饭", "act": "eat"},
+    {"start": "19:00", "end": "22:30", "zone": "sofa", "label": "窝在沙发上", "act": "idle"},
+    {"start": "22:30", "end": "07:00", "zone": "sofa", "label": "睡觉", "act": "sleep"}
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "version": "1.0",
+  "title": "大肥鱼情绪矩阵 · 细腻情绪 → 语气/表情/动作/声音四路联动",
+  "engine": {
+    "path": "../情绪状态引擎/astrbot_plugin_emotion_v2-main/engine.py",
+    "source": "https://github.com/astrbot-emotion/astrbot_plugin_emotion_v2",
+    "license": "MIT",
+    "deps": "零第三方依赖（纯 Python）",
+    "call": "Session().tick(text, hour, idle_minutes) → {judge, fuzzy, her, dominant, tone, tone_text}",
+    "selftest": "tests/scenario.py 56 项检查 ALL CHECKS PASSED（本机实测）"
+  },
+  "model_assets": {
+    "figure_vocab": "../手工绑骨模型_Coopanion大肥鱼Plus/Coopanion-DeepSeek-Whale-Plus-main/figure.json",
+    "rig_whitelist": "./llm_action_map.json",
+    "scheme": "deepseek-maid",
+    "auto_change_scheme": false
+  },
+  "layers": {
+    "judge": "判定用户这句话的情绪（多标签：词义+语义+语境仲裁+保护规则）",
+    "fuzzy": "19 个细腻感受词 0–10 分（说不上来的那点感觉）",
+    "her": "她自己的七情，每个分底（天级）/冲（分钟级），不同半衰期、互相压制放大",
+    "tone": "11 个语气杠杆 0–1 → tone_text 注入当次 system_prompt，只改这一次说话的样子，不动人格"
+  },
+  "tone_levers_11": [
+    "软硬", "玩笑", "语气词", "称呼", "主动性", "句长", "连发", "反问", "省略号", "沉默", "哀求"
+  ],
+  "seven_emotions": {
+    "喜": {"expression": "happy", "rig_words": ["happy", "hop", "wave"], "voice_emotion": "happy"},
+    "怒": {"expression": "angry", "rig_words": ["angry", "shake", "pout"], "voice_emotion": "angry"},
+    "哀": {"expression": "sad", "rig_words": ["sad", "sit", "shiver"], "voice_emotion": "sad"},
+    "乐": {"expression": "excited", "rig_words": ["excited", "hop", "dance"], "voice_emotion": "happy"},
+    "惧": {"expression": "scared", "rig_words": ["scared", "shiver", "hop"], "voice_emotion": "anxious"},
+    "思": {"expression": "thinking", "rig_words": ["thinking", "look", "nod"], "voice_emotion": "calm"},
+    "忧": {"expression": "worried", "rig_words": ["worried", "look", "shiver"], "voice_emotion": "anxious"}
+  },
+  "fuzzy_19": {
+    "委屈": {"expression": "pout", "rig_words": ["pout", "shiver", "sit"], "voice_emotion": "sad"},
+    "不安": {"expression": "worried", "rig_words": ["worried", "look", "shiver"], "voice_emotion": "anxious"},
+    "在意": {"expression": "thinking", "rig_words": ["thinking", "look", "nod"], "voice_emotion": "calm"},
+    "试探": {"expression": "smug", "rig_words": ["smug", "nod", "spin"], "voice_emotion": "playful"},
+    "不确定": {"expression": "confused", "rig_words": ["confused", "shake", "look"], "voice_emotion": "confused"},
+    "期待": {"expression": "excited", "rig_words": ["excited", "hop", "flap"], "voice_emotion": "excited"},
+    "失落": {"expression": "sad", "rig_words": ["sad", "sit", "look"], "voice_emotion": "sad"},
+    "心疼": {"expression": "love", "rig_words": ["love", "bow", "flap"], "voice_emotion": "warm"},
+    "别扭": {"expression": "flustered", "rig_words": ["flustered", "shake", "pout"], "voice_emotion": "playful"},
+    "自责": {"expression": "worried", "rig_words": ["worried", "bow", "sit"], "voice_emotion": "sad"},
+    "羞": {"expression": "shy", "rig_words": ["shy", "wink", "flap"], "voice_emotion": "shy"},
+    "好奇": {"expression": "surprised", "rig_words": ["surprised", "look", "hop"], "voice_emotion": "curious"},
+    "疏离": {"expression": "neutral", "rig_words": ["neutral", "stand", "turn"], "voice_emotion": "calm"},
+    "释然": {"expression": "happy", "rig_words": ["happy", "stand", "nod"], "voice_emotion": "calm"},
+    "倦": {"expression": "sleepy", "rig_words": ["sleepy", "sit", "sleep"], "voice_emotion": "tired"},
+    "关心": {"expression": "love", "rig_words": ["love", "nod", "bow"], "voice_emotion": "warm"},
+    "求证": {"expression": "confused", "rig_words": ["confused", "shake", "nod"], "voice_emotion": "confused"},
+    "教育": {"expression": "determined", "rig_words": ["determined", "nod", "stand"], "voice_emotion": "confident"},
+    "害怕": {"expression": "scared", "rig_words": ["scared", "shiver", "sit"], "voice_emotion": "anxious"}
+  },
+  "voice_api_options": {
+    "volcengine_tts_v3": "audio_params.emotion + enable_emotion=true + emotion_scale(1~5)，部分多情感音色支持",
+    "mistral_voxtral": "行内标签 [emotion=happy] 等 29 种 + [pace=slow] + [pause]",
+    "gemini_tts": "speech_metadata.style 按轮次情景语气；Live API enable_affective_dialog=true",
+    "local_gpt_sovits": "用对应情绪的台词样本 + 语气词驱动，无需改权重"
+  },
+  "resolve_order": [
+    "Session.tick(text) 得到 judge / fuzzy / her / dominant / tone / tone_text",
+    "取 fuzzy 中得分最高的细腻词 → expression + rig_words + voice_emotion；无高分则取 dominant 七情",
+    "tone_text 追加到本次 system_prompt，只改这一次措辞",
+    "rig 从该格 rig_words 中选 1 个，仍过 llm_action_map.json 白名单校验",
+    "若语音侧接官方 TTS，按 voice_emotion 传 emotion 参数；当前 GPT-SoVITS 走台词风格"
+  ]
+}

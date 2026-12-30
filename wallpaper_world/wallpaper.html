@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>壁纸 · 海面小屋</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b1622; }
+  #view { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); display: block; cursor: default; }
+  #whale-layer { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 5; }
+  #camtag { position: fixed; right: 22px; top: 18px; display: flex; align-items: center; gap: 9px; padding: 7px 14px;
+    border-radius: 999px; background: rgba(6, 12, 20, .55); border: 1px solid rgba(255,255,255,.12); color: #dbe6f3;
+    font: 600 14px/1 "Microsoft YaHei UI", "Microsoft YaHei", sans-serif; letter-spacing: .6px; backdrop-filter: blur(8px);
+    user-select: none; transition: opacity .3s; z-index: 20; }
+  #camtag .dot { width: 8px; height: 8px; border-radius: 50%; background: #f87171; box-shadow: 0 0 0 3px rgba(248,113,113,.22); animation: blink 1.8s infinite; }
+  @keyframes blink { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+  #camtag.off { opacity: 0; pointer-events: none; }
+
+  #ask { position: fixed; left: 50%; bottom: 46px; transform: translateX(-50%) translateY(14px); width: min(620px, 72vw);
+    display: flex; gap: 10px; align-items: center; padding: 10px 10px 10px 20px; border-radius: 18px;
+    background: rgba(8, 15, 24, .86); border: 1px solid rgba(251,191,36,.48); box-shadow: 0 18px 46px rgba(0,0,0,.45);
+    backdrop-filter: blur(14px); opacity: 0; pointer-events: none; transition: opacity .22s, transform .22s; z-index: 30; }
+  #ask.on { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+  #ask input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #f8fafc;
+    font: 600 19px/1.4 "Microsoft YaHei UI", "Microsoft YaHei", sans-serif; }
+  #ask input::placeholder { color: #7c8ea3; }
+  #ask button { border: 0; border-radius: 12px; padding: 11px 20px; background: #fbbf24; color: #1a1204; font: 800 17px "Microsoft YaHei UI", sans-serif; cursor: pointer; }
+  #ask button:disabled { opacity: .55; cursor: default; }
+
+  #toast { position: fixed; left: 50%; top: 58px; transform: translateX(-50%); padding: 9px 18px; border-radius: 12px;
+    background: rgba(8,15,24,.9); border: 1px solid rgba(148,163,184,.28); color: #e2e8f0; font: 600 15px "Microsoft YaHei UI", sans-serif;
+    opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 40; max-width: 70vw; }
+  #toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<canvas id="view" width="1920" height="1080"></canvas>
+<div id="whale-layer"></div>
+
+<div id="camtag"><span class="dot"></span><span id="camtag-t">LIVE · 海面小屋 · CAM 01 跟随</span></div>
+<div id="toast"></div>
+<div id="ask">
+  <input id="ask-i" type="text" maxlength="120" placeholder="跟她说句话…（回车发送，Esc 收起）" autocomplete="off">
+  <button id="ask-b">发送</button>
+</div>
+
+<script src="world_core.js"></script>
+<script type="module" src="whale_rig_bridge.js"></script>
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const canvas = $('#view'), ov = $('#whale-layer'), ask = $('#ask'), askI = $('#ask-i'), askB = $('#ask-b'), toastEl = $('#toast'), camtag = $('#camtag'), camtagT = $('#camtag-t');
+  const view = new WorldCore.WorldView(canvas);
+  window.__view = view;  // 调试/自检用：window.__view.hitPet(x, y)
+  // 16:9 cover 铺满（不拉伸，多余的裁掉）；点击坐标用 getBoundingClientRect 自动适配
+  function fitCanvas() {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const k = Math.max(vw / 1920, vh / 1080);
+    const w = Math.round(1920 * k) + 'px', h = Math.round(1080 * k) + 'px';
+    canvas.style.width = ov.style.width = w;
+    canvas.style.height = ov.style.height = h;
+  }
+  fitCanvas(); window.addEventListener('resize', fitCanvas);
+  // host=1：作为桌面壁纸层时只显示画面；角标/输入框由壁纸宿主接管
+  const HOST = /[?&]host=1/.test(location.search);
+  if (HOST) { camtag.style.display = 'none'; ask.style.display = 'none'; document.body.style.cursor = 'default'; }
+  const CAM_LABEL = { follow: 'CAM 01 跟随', wide: 'CAM 02 全景', desk: 'CAM 03 书桌', window: 'CAM 04 飘窗', bowl: 'CAM 05 饭盆', sofa: 'CAM 06 懒人沙发', shelf: 'CAM 07 书架' };
+  const camKeys = ['follow', 'wide', 'desk', 'window', 'bowl', 'sofa', 'shelf'];
+
+  function toast(msg, ms) {
+    toastEl.textContent = msg; toastEl.classList.add('on');
+    clearTimeout(toast._t); toast._t = setTimeout(() => toastEl.classList.remove('on'), ms || 2400);
+  }
+  function updateCamTag() {
+    camtagT.textContent = 'LIVE · 海面小屋 · ' + (CAM_LABEL[view.currentCamera()] || 'CAM 01');
+  }
+  // 恢复上次机位
+  try { const saved = localStorage.getItem('dlife_world_cam'); if (saved) view.setCamera(saved); } catch (e) {}
+  updateCamTag();
+
+  // ---- 拉取世界状态 ----
+  let polling = false, lastOk = 0;
+  async function poll() {
+    if (polling) return;
+    polling = true;
+    try {
+      const r = await fetch('/api/state', { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const s = await r.json();
+      view.setState(s);
+      lastOk = Date.now();
+    } catch (e) {
+      if (Date.now() - lastOk > 6000) toast('连不上海面小屋（world_server 是否在运行？）', 3500);
+    } finally { polling = false; }
+  }
+  poll();
+  setInterval(poll, 650);
+  view.start();
+
+  // ---- 交互：点她 → 说话 ----
+  let sending = false, warnedOnce = false;
+  function openAsk() { ask.classList.add('on'); setTimeout(() => askI.focus(), 60); }
+  function closeAsk() { ask.classList.remove('on'); askI.blur(); }
+  canvas.addEventListener('click', (ev) => {
+    if (HOST) return;
+    if (view.hitPet(ev.clientX, ev.clientY)) { if (window.__whaleRig) window.__whaleRig.do('wave'); openAsk(); } else closeAsk();
+  });
+  canvas.addEventListener('mousemove', (ev) => {
+    if (HOST) return;
+    canvas.style.cursor = view.hitPet(ev.clientX, ev.clientY) ? 'pointer' : 'default';
+  });
+  async function send() {
+    const text = askI.value.trim();
+    if (!text || sending) return;
+    sending = true; askB.disabled = true;
+    try {
+      const r = await fetch('/api/interact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error || '互动失败');
+      askI.value = '';
+      closeAsk();
+      await poll();
+      if (d.warning && !warnedOnce) { warnedOnce = true; toast('未配置 API Key：先用台词桥回话（在 digital-life/brain 里可填 Key 或切本地模型）', 3200); }
+    } catch (e) { toast('没发出去：' + e.message, 2600); }
+    finally { sending = false; askB.disabled = false; }
+  }
+  askB.addEventListener('click', send);
+  askI.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') send();
+    if (e.key === 'Escape') closeAsk();
+  });
+
+  // ---- 键盘：1-7 切机位；h 显隐右上角机位角标；空格 打开对话（焦点在她身上时）----
+  window.addEventListener('keydown', (e) => {
+    if (document.activeElement === askI) return;
+    if (e.key >= '1' && e.key <= '7') {
+      const name = camKeys[Number(e.key) - 1];
+      view.setCamera(name); updateCamTag();
+      try { localStorage.setItem('dlife_world_cam', name); } catch (err) {}
+    } else if (e.key === 'h' || e.key === 'H') {
+      camtag.classList.toggle('off');
+    }
+  });
+})();
+</script>
+</body>
+</html>

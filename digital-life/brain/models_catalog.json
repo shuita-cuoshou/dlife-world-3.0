@@ -1,0 +1,146 @@
+{
+  "updated": "2026-12-22",
+  "notes": "只收录中文能力可靠、可离线运行的开源模型（Qwen 系为主）。体积为 Q4_K_M 量化的源站实测/官方仓库值；下载优先走 ModelScope（国内直连实测约 10MB/s 单线程），hf-mirror 备用，Ollama 官方仓库兜底。",
+  "models": [
+    {
+      "id": "qwen3.5:0.8b",
+      "name": "Qwen3.5 0.8B · 超轻",
+      "ollama_tag": "qwen3.5:0.8b",
+      "ollama_name": "dlife-qwen3.5-0.8b",
+      "params": "0.8B",
+      "quant": "Q4_K_M",
+      "size_gb": 0.53,
+      "min_ram_gb": 8,
+      "rec_ram_gb": 8,
+      "min_gpu_mem_gb": 2,
+      "tier": "超轻",
+      "recommended": false,
+      "summary": "极轻量：8GB 内存的老电脑也能跑，反应快，适合只让桌宠会接话。",
+      "caveats": "知识面和长对话弱，别指望它写长文或推理。",
+      "source": {
+        "modelscope": {"repo": "unsloth/Qwen3.5-0.8B-GGUF", "file": "Qwen3.5-0.8B-Q4_K_M.gguf"},
+        "hf_mirror": {"repo": "unsloth/Qwen3.5-0.8B-GGUF", "file": "Qwen3.5-0.8B-Q4_K_M.gguf"}
+      }
+    },
+    {
+      "id": "qwen3.5:2b",
+      "name": "Qwen3.5 2B · 轻量",
+      "ollama_tag": "qwen3.5:2b",
+      "ollama_name": "dlife-qwen3.5-2b",
+      "params": "2B",
+      "quant": "Q4_K_M",
+      "size_gb": 1.28,
+      "min_ram_gb": 8,
+      "rec_ram_gb": 12,
+      "min_gpu_mem_gb": 3,
+      "tier": "轻量",
+      "recommended": false,
+      "summary": "轻量档：比 0.8B 会聊天，占用很小，适合轻薄本。",
+      "caveats": "复杂人设容易崩，聊久了会重复。",
+      "source": {
+        "modelscope": {"repo": "unsloth/Qwen3.5-2B-GGUF", "file": "Qwen3.5-2B-Q4_K_M.gguf"},
+        "hf_mirror": {"repo": "unsloth/Qwen3.5-2B-GGUF", "file": "Qwen3.5-2B-Q4_K_M.gguf"}
+      }
+    },
+    {
+      "id": "qwen3.5:4b",
+      "name": "Qwen3.5 4B · 均衡轻量",
+      "ollama_tag": "qwen3.5:4b",
+      "ollama_name": "dlife-qwen3.5-4b",
+      "params": "4B",
+      "quant": "Q4_K_M",
+      "size_gb": 2.74,
+      "min_ram_gb": 8,
+      "rec_ram_gb": 16,
+      "min_gpu_mem_gb": 4,
+      "tier": "轻量",
+      "recommended": false,
+      "summary": "低配机器 / 核显的首选：中文口语稳、回复快，做桌宠对话足够。",
+      "caveats": "知识密度一般，长记忆/复杂任务吃力。",
+      "source": {
+        "modelscope": {"repo": "unsloth/Qwen3.5-4B-GGUF", "file": "Qwen3.5-4B-Q4_K_M.gguf"},
+        "hf_mirror": {"repo": "unsloth/Qwen3.5-4B-GGUF", "file": "Qwen3.5-4B-Q4_K_M.gguf"}
+      }
+    },
+    {
+      "id": "qwen3.5:9b",
+      "name": "Qwen3.5 9B · 推荐默认",
+      "ollama_tag": "qwen3.5:9b",
+      "ollama_name": "dlife-qwen3.5-9b",
+      "params": "9B",
+      "quant": "Q4_K_M",
+      "size_gb": 5.68,
+      "min_ram_gb": 16,
+      "rec_ram_gb": 24,
+      "min_gpu_mem_gb": 6,
+      "tier": "推荐",
+      "recommended": true,
+      "summary": "默认推荐：中文自然、人设稳、响应速度与效果平衡，16GB 内存 + 6GB 显存/核显起。",
+      "caveats": "纯 CPU 跑会慢（约几秒一句）；高配机想更聪明可上 27B。",
+      "source": {
+        "modelscope": {"repo": "unsloth/Qwen3.5-9B-GGUF", "file": "Qwen3.5-9B-Q4_K_M.gguf"},
+        "hf_mirror": {"repo": "unsloth/Qwen3.5-9B-GGUF", "file": "Qwen3.5-9B-Q4_K_M.gguf"}
+      }
+    },
+    {
+      "id": "qwen3:8b",
+      "name": "Qwen3 8B · 稳版备选",
+      "ollama_tag": "qwen3:8b",
+      "ollama_name": "dlife-qwen3-8b",
+      "params": "8B",
+      "quant": "Q4_K_M",
+      "size_gb": 5.03,
+      "min_ram_gb": 16,
+      "rec_ram_gb": 24,
+      "min_gpu_mem_gb": 6,
+      "tier": "备选",
+      "recommended": false,
+      "summary": "上一代 8B 稳版，资料多、生态验证充分；想要“不带思考过程”的直接对话可选它。",
+      "caveats": "官方默认可能输出思考过程，本模块提示词已要求只给 JSON；如仍啰嗦换 Qwen3.5。",
+      "source": {
+        "modelscope": {"repo": "Qwen/Qwen3-8B-GGUF", "file": "Qwen3-8B-Q4_K_M.gguf"},
+        "hf_mirror": {"repo": "Qwen/Qwen3-8B-GGUF", "file": "Qwen3-8B-Q4_K_M.gguf"}
+      }
+    },
+    {
+      "id": "qwen3.5:27b",
+      "name": "Qwen3.5 27B · 高配",
+      "ollama_tag": "qwen3.5:27b",
+      "ollama_name": "dlife-qwen3.5-27b",
+      "params": "27B",
+      "quant": "Q4_K_M",
+      "size_gb": 16.74,
+      "min_ram_gb": 32,
+      "rec_ram_gb": 48,
+      "min_gpu_mem_gb": 18,
+      "tier": "高配",
+      "recommended": false,
+      "summary": "高配机（32GB 内存 / 18GB+ 显存或统一内存）可选：人设更稳、接梗更聪明、能聊更复杂的话题。",
+      "caveats": "下载 16.7GB+；速度比 9B 慢，建议配 GPU / 核显加速；硬盘需预留 25GB+。",
+      "source": {
+        "modelscope": {"repo": "unsloth/Qwen3.5-27B-GGUF", "file": "Qwen3.5-27B-Q4_K_M.gguf"},
+        "hf_mirror": {"repo": "unsloth/Qwen3.5-27B-GGUF", "file": "Qwen3.5-27B-Q4_K_M.gguf"}
+      }
+    },
+    {
+      "id": "qwen3-vl:8b",
+      "name": "Qwen3-VL 8B · 带眼睛（多模态）",
+      "ollama_tag": "qwen3-vl:8b",
+      "ollama_name": "dlife-qwen3-vl-8b",
+      "params": "8B",
+      "quant": "Q4_K_M",
+      "size_gb": 5.03,
+      "min_ram_gb": 16,
+      "rec_ram_gb": 24,
+      "min_gpu_mem_gb": 6,
+      "tier": "备选·多模态",
+      "recommended": false,
+      "summary": "支持看图：为后续「v0.4 眼睛 / 看屏幕截图」准备；纯聊天也能用。",
+      "caveats": "纯对话质量不如同档 Qwen3.5 9B；视觉能力需配合图片输入接口，本模块目前只发文本。",
+      "source": {
+        "modelscope": {"repo": "unsloth/Qwen3-VL-8B-Instruct-GGUF", "file": "Qwen3-VL-8B-Instruct-Q4_K_M.gguf"},
+        "hf_mirror": {"repo": "unsloth/Qwen3-VL-8B-Instruct-GGUF", "file": "Qwen3-VL-8B-Instruct-Q4_K_M.gguf"}
+      }
+    }
+  ]
+}
